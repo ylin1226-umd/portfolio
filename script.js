@@ -34,15 +34,15 @@ const SITE = {
     nickname: "Yi-Chen Lin",
     portrait: P("portrait.jpg", "Portrait of Yi-Chen Lin", "Your portrait", "portrait"),
     paragraphs: [
-      "I am an HCI graduate student at the University of Maryland, building on a degree in English Literature from National Central University, Taiwan, and hands-on experience in theatre.",
-      "I’m fascinated by the different stories people carry with them—how their experiences shape the way they speak, act, and connect with others. This curiosity is also what draws me to HCI: understanding people and designing with their experiences in mind.",
-      "Photography has also been a longtime hobby of mine, giving me a way to document what I see while traveling with friends and family. In the future, I hope to continue using it to capture memorable moments from events. The crocus photo on the cover is my proudest one to date."
+      "HCI graduate student at the University of Maryland, with a degree in English Literature from National Central University, Taiwan, and hands-on experience in theatre.",
+      "Drawn to the stories people carry and how those experiences shape the way they speak, act and connect with others, this curiosity led me to HCI, where the work is understanding people and designing with their experiences in mind.",
+      "Photography is a longtime pursuit of mine and a way to practice close zobservation and out-of-the-box thinking. It also supports the team side of the work, such as documenting events."
     ]
   },
 
   offer: {
     title: "How I work",
-    text: "I start by asking people what they need, then turn their answers into clear flows. Theatre taught me to see a character from the inside as an actress and from the outside through costume, so I check my designs from both the user's view and the page's. In group work, I make sure everyone has been heard before we decide."
+    text: "Every project starts with the people it serves. Early conversations and research surface what users need, and those findings shape the flows, prototypes and design decisions that follow. Each screen is reviewed from the user's perspective as well as the product's goals, and feedback is welcome at every stage. In team settings, my priority is making sure every voice is heard before a decision is made, so the final direction is one the whole group can stand behind."
   },
 
   roles: {
