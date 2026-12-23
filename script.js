@@ -307,7 +307,7 @@ const SITE = {
         {
           title: "Presenting to the client",
           text: "We turned the Survey Pyramids into a large physical display for a Wall Walk with our professor and two clients from the Planning Department. Visitors could trace every recommendation back to its evidence.",
-          photos: [P("pg-wallwalk.jpg", "Team 3 with the professor and clients at the Wall Walk", "Wall Walk team photo (Figure 16)", "landscape", "The team, our professor and the clients at the Wall Walk")]
+          photos: [P("pg-wallwalk.jpg", "Team 3 with the professor and clients at the Wall Walk", "Wall Walk team photo (Figure 16)", "landscape", "Physical Wall Walk setup")]
         },
         {
           wide: true, title: "Two concepts we carried forward",
