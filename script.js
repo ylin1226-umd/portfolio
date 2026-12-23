@@ -242,6 +242,111 @@ const SITE = {
         }
       ]
     },
+   /* ---------------------------------------------------------------- */
+    {
+      id: "pg-planning",
+      title: "Prince George’s County Planning Website",
+      tagline: "Making planning information easier to find, trust and use",
+      summary: "A survey-based UX research project for the Prince George’s County Planning Department. We heard from 32 website visitors, checked their answers against site analytics, and turned the findings into two design concepts for the client.",
+      facts: [["Role", "UX researcher; report & presentation lead"], ["Duration", "One semester (Fall 2026)"], ["Project type", "Team of 6, client project for INST 710"], ["Tools", "Qualtrics, Siteimprove, Miro"]],
+      thumb: P("pg-thumb.jpg", "Wireframe of the project hub concept", "Wireframe: Find a Plan or Project hub (Figure 21)", "wide"),
+      hero: P("pg-hero.jpg", "Wireframes of the two design concepts", "Wireframes: project hub + Commercial Zones page (Figures 21 and 22)", "wide"),
+      problem: {
+        statement: "The Planning Department redesigned its website without asking residents for feedback, so it did not know whether visitors could find, understand and act on planning information.",
+        hmw: "How might we help visitors find current, understandable planning information without learning how the department is organized?",
+        goal: "Collect resident feedback, check it against site analytics, and recommend evidence-based improvements. A redesign, accessibility audit and GIS evaluation were out of scope."
+      },
+      cards: [
+        {
+          title: "Survey plus analytics",
+          items: [
+            { head: "Survey", text: "Six sections in Qualtrics, including the UMUX-Lite usability scale. 32 responses (27 complete) from county mailing lists and a local library." },
+            { head: "Analytics", text: "Three Siteimprove reports for Q3 2026: 778 internal search terms, 41,150 visits by device, and readability scores for 997 pages." },
+            { head: "Survey Pyramids", text: "Affinity mapping didn’t suit survey numbers, so we built pyramids linking charts and quotes to answers, findings and recommendations." }]
+        },
+        {
+          title: "Visitors can’t find what the site holds",
+          items: [
+            { big: "84.4%", text: "struggled to locate information" },
+            { big: "75.0%", text: "found only part of it, or nothing" },
+            { big: "41.9%", text: "relied on external search engines such as Google" },
+            { big: "40.7%", text: "couldn’t tell whether information was current" }],
+          insight: "The content exists, but visitors struggle to find it, trust it or act on it.",
+          note: "Based on 32 respondents (27 for the currency item)."
+        },
+        {
+          title: "Analytics matched what people told us",
+          items: [
+            { head: "Search", text: "“DARTS” was the top internal search (17 visits), followed by “Transportation Review Guidelines” and “SDRC” (12 each)." },
+            { head: "Readability", text: "64.8% of pages (646 of 997) are written at a college reading level." },
+            { head: "Devices", text: "84.4% of visits were on desktop, but over 6,400 quarterly mobile and tablet visits face the small-text issues 25.9% of respondents reported." }],
+          insight: "Search, readability and device data showed the same friction as the survey."
+        },
+        {
+          title: "Six barriers from the Survey Pyramids",
+          items: [
+            { head: "Trust", text: "Outdated checklists and broken links." },
+            { head: "Access", text: "Small text, PDFs and phone use." },
+            { head: "Plain language", text: "Unexplained acronyms and unclear next steps." },
+            { head: "Forms", text: "Unclear requirements and vague errors." },
+            { head: "Findability", text: "Navigation built around the department’s structure." },
+            { head: "Missing info", text: "Meetings, maps and contacts hard to locate." }]
+        },
+        {
+         wide: true, stack: true, title: "Five users, five needs",
+          text: "We turned survey patterns into an identity model of seven overlapping user identities, then five fictional personas. Each pointed to a different design need.",
+          photos: [
+            P("pg-persona-harold.jpg", "Persona: Harold, the Neighbourhood Watchdog", "Harold persona image (Figure 11)", "landscape", "Harold needs predictable access to hearings, project updates and current documents."),
+            P("pg-persona-leah.jpg", "Persona: Leah, the Cross-County Visitor", "Leah persona image (Figure 12)", "landscape", "Leah enters through search and struggles with the boundaries between agencies."),
+            P("pg-persona-monique.jpg", "Persona: Monique, the Mobilized Mid-Career Resident", "Monique persona image (Figure 13)", "landscape", "Monique is short on time and needs hearing and development information on a phone."),
+            P("pg-persona-danielle.jpg", "Persona: Danielle, the Googling New Homeowner", "Danielle persona image (Figure 14)", "landscape", "Danielle needs clear language and a guided starting point for renovation and zoning."),
+            P("pg-persona-raj.jpg", "Persona: Raj, the Repeat Professional", "Raj persona image (Figure 15)", "landscape", "Raj needs direct links to reliable checklists, forms and official tools.")],
+          insight: "One navigation strategy can’t serve all five. A project hub works for residents and visitors, while stable direct links serve professionals.",
+          note: "Personas are fictional composites, not individual participants."
+        },
+        {
+          title: "Presenting to the client",
+          text: "We turned the Survey Pyramids into a large physical display for a Wall Walk with our professor and two clients from the Planning Department. Visitors could trace every recommendation back to its evidence.",
+          photos: [P("pg-wallwalk.jpg", "Team 3 with the professor and clients at the Wall Walk", "Wall Walk team photo (Figure 16)", "landscape", "The team, our professor and the clients at the Wall Walk")]
+        },
+        {
+          wide: true, title: "Two concepts we carried forward",
+          text: "From three visions, we chose the two that solve the most immediate needs: finding scattered information and understanding planning terms. Interactive eligibility wizards became a future step.",
+          columns: [
+            {
+              title: "Unified search & project hub", list: [
+                "Search across the website, DARTS and PGAtlas by address, neighborhood or case number",
+                "One project card with a currency badge, hearing info, documents and planner contacts"]
+            },
+            {
+              title: "Plain-language zoning pages", list: [
+                "A collapsible “What this means for you” summary",
+                "Hoverable glossary definitions linked to official rules",
+                "Shortcuts so professionals can skip straight to the zone they need"]
+            }],
+          photos: [
+            P("pg-vision1.jpg", "Wireframe of the project hub", "Vision 1 wireframe (Figure 21)", "landscape"),
+            P("pg-vision2.jpg", "Wireframe of the Commercial Zones page", "Vision 2 wireframe (Figure 22)", "landscape")]
+        },
+        {
+          wide: true, title: "Lessons and next steps",
+          columns: [
+            {
+              title: "Lessons learned", list: [
+                "Choose an analysis method that fits the data: survey numbers needed Survey Pyramids, not a standard affinity diagram.",
+                "A pilot and client review showed that clear question wording and recruitment criteria matter.",
+                "Placing comments on website screenshots tied feedback to specific pages."]
+            },
+            {
+              title: "What’s next", list: [
+                "Run task-based usability tests.",
+                "Recruit across language and access needs.",
+                "Focus on county residents for deeper insight."]
+            }],
+          note: "Limits: 32 self-selected respondents, self-reported experiences, and no formal accessibility audit."
+        }
+      ]
+    },
     /* ---------------------------------------------------------------- */
     {
       id: "theatre",
