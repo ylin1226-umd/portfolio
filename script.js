@@ -666,3 +666,87 @@ themeBtn.addEventListener("click", () => {
     })
     .finally(() => { veil.remove(); switching = false; });
 });
+
+/* ---------- extras: bokeh background, scroll progress bar, card tilt ---------- */
+const REDUCED = matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+/* 1. drifting bokeh lights */
+(function () {
+  const wrap = document.createElement("div");
+  wrap.className = "bokeh";
+  wrap.setAttribute("aria-hidden", "true");
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const count = innerWidth < 700 ? 6 : 10;           /* fewer lights on phones */
+  for (let k = 0; k < count; k++) {
+    const size = rnd(80, 260);
+    const s = document.createElement("span");
+    s.style.cssText =
+      `--x:${rnd(0, 100).toFixed(1)}%;--y:${rnd(0, 100).toFixed(1)}%;--s:${size.toFixed(0)}px;` +
+      `--d:${(size / 6).toFixed(1)};--o:${rnd(.25, .55).toFixed(2)};--t:${rnd(14, 28).toFixed(1)}s;` +
+      `--dl:-${rnd(0, 20).toFixed(1)}s;--dx:${rnd(-60, 60).toFixed(0)}px;--dy:${rnd(-60, 60).toFixed(0)}px`;
+    s.innerHTML = "<i></i>";
+    wrap.appendChild(s);
+  }
+  document.body.prepend(wrap);
+
+  /* lights shift slightly with the mouse (mouse only, not touch) */
+  if (REDUCED) return;
+  let queued = false, mx = 0, my = 0;
+  document.addEventListener("pointermove", e => {
+    if (e.pointerType !== "mouse") return;
+    mx = (e.clientX / innerWidth - .5) * 2;
+    my = (e.clientY / innerHeight - .5) * 2;
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      wrap.style.setProperty("--mx", mx.toFixed(3));
+      wrap.style.setProperty("--my", my.toFixed(3));
+      queued = false;
+    });
+  });
+})();
+
+/* 2. scroll progress bar */
+const progressBar = document.createElement("div");
+progressBar.className = "progress";
+progressBar.setAttribute("aria-hidden", "true");
+document.body.appendChild(progressBar);
+let barQueued = false;
+function updateBar() {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  progressBar.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
+  barQueued = false;
+}
+const queueBar = () => { if (!barQueued) { barQueued = true; requestAnimationFrame(updateBar); } };
+addEventListener("scroll", queueBar, { passive: true });
+addEventListener("resize", queueBar);
+addEventListener("hashchange", () => setTimeout(queueBar, 60));
+updateBar();
+
+/* 3. cards tilt toward the mouse */
+const TILT_SELECTOR = ".thumb";     /* which cards tilt. Add more with a comma, e.g. ".thumb, .role-card" */
+const MAX_TILT = 7;                 /* degrees */
+let tiltEl = null;
+function untilt() {
+  if (!tiltEl) return;
+  tiltEl.classList.remove("live");
+  tiltEl.style.rotate = "";
+  tiltEl = null;
+}
+if (!REDUCED) {
+  document.addEventListener("pointermove", e => {
+    if (e.pointerType !== "mouse") return;
+    const el = e.target.closest ? e.target.closest(TILT_SELECTOR) : null;
+    if (el !== tiltEl) untilt();
+    if (!el) return;
+    tiltEl = el;
+    const b = el.getBoundingClientRect();
+    const px = (e.clientX - b.left) / b.width, py = (e.clientY - b.top) / b.height;
+    const ry = (px - .5) * 2 * MAX_TILT, rx = -(py - .5) * 2 * MAX_TILT;
+    el.classList.add("live");
+    el.style.rotate = `${rx.toFixed(2)} ${ry.toFixed(2)} 0 ${Math.hypot(rx, ry).toFixed(2)}deg`;
+    el.style.setProperty("--gx", (px * 100).toFixed(1) + "%");
+    el.style.setProperty("--gy", (py * 100).toFixed(1) + "%");
+  });
+  document.documentElement.addEventListener("mouseleave", untilt);
+}
