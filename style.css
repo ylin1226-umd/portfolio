@@ -179,4 +179,31 @@ body,nav.top,footer{transition:background-color .3s ease,color .3s ease,border-c
 @keyframes turn{to{transform:rotate(360deg)}}
 .veil{position:fixed;inset:0;z-index:100;pointer-events:none}
 
+/* ---------- bokeh background, scroll progress, card tilt ---------- */
+.bokeh{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.bokeh span{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);
+  transform:translate3d(calc(var(--mx,0) * var(--d) * 1px),calc(var(--my,0) * var(--d) * 1px),0);
+  transition:transform 1s cubic-bezier(.2,.7,.2,1)}
+.bokeh i{display:block;width:100%;height:100%;border-radius:50%;opacity:var(--o);
+  background:radial-gradient(circle,color-mix(in srgb,var(--gold) 55%,transparent) 0%,color-mix(in srgb,var(--gold) 20%,transparent) 58%,transparent 72%);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gold) 16%,transparent);
+  animation:bokehDrift var(--t) ease-in-out var(--dl) infinite alternate}
+:root[data-theme="light"] .bokeh i{opacity:calc(var(--o) * .55)}
+@keyframes bokehDrift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(var(--dx),var(--dy),0) scale(1.15)}}
+
+.progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:6;background:var(--gold);transform:scaleX(0);transform-origin:0 50%;pointer-events:none}
+
+.thumbs{perspective:1000px}
+.thumb{position:relative;transition:transform .2s,border-color .2s,rotate .5s ease}
+.thumb.live{transition:transform .2s,border-color .2s}
+.thumb::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),color-mix(in srgb,var(--gold) 22%,transparent),transparent 55%)}
+.thumb.live::after{opacity:1}
+
+@media (prefers-reduced-motion:reduce){
+  .bokeh i{animation:none}
+  .bokeh span{transition:none}
+  .thumb,.thumb.live{transition:none}
+}
+
 
