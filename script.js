@@ -714,3 +714,182 @@ if (!REDUCED) {
   });
   document.documentElement.addEventListener("mouseleave", untilt);
 }
+/* =====================================================================
+   劇場紙本背景：紙張顆粒 / 柔邊斜向側光 / 邊欄記號 / 植物線稿
+   ===================================================================== */
+(function () {
+  const NS = "http://" + "www." + "w3.org" + "/2000/svg";
+  const REDUCED_FX = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const W = 240, H = 760;
+
+  const cross = `<svg class="fx-cross" viewBox="0 0 14 14" width="14" height="14"><circle cx="7" cy="7" r="3.4"/><path d="M7 0v14M0 7h14"/></svg>`;
+  const side = cls => `<div class="fx-margin ${cls}"><b class="ln"></b>
+    <span class="fx-tag" style="top:9%">01</span>
+    <span class="fx-tag" style="top:30%">ACT I</span>
+    ${cross}
+    <span class="fx-tag" style="top:74%">SCENE 1</span>
+    <span class="fx-tag" style="top:94%">03</span></div>`;
+  const art = cls => `<svg class="fx-art ${cls}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="${cls === "r" ? "xMaxYMin" : "xMinYMax"} meet"><g></g></svg>`;
+
+  const fx = document.createElement("div");
+  fx.className = "fx";
+  fx.setAttribute("aria-hidden", "true");
+  fx.innerHTML = `<div class="fx-grain"></div><div class="fx-gobo"><i></i></div><div class="fx-glow"></div>${side("l")}${side("r")}${art("r")}${art("l")}`;
+
+  const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const f = n => n.toFixed(1), lerp = (a, b, t) => a + (b - a) * t;
+  const bez = (P, t) => { const u = 1 - t; return [0, 1].map(i => u * u * u * P[0][i] + 3 * u * u * t * P[1][i] + 3 * u * t * t * P[2][i] + t * t * t * P[3][i]); };
+  const dbez = (P, t) => { const u = 1 - t; return [0, 1].map(i => 3 * u * u * (P[1][i] - P[0][i]) + 6 * u * t * (P[2][i] - P[1][i]) + 3 * t * t * (P[3][i] - P[2][i])); };
+  const pt = (x, y, ang, d) => [x + Math.cos(ang) * d, y + Math.sin(ang) * d];
+
+  const part = (x, y, ang, L, wf, bend) => {
+    const [tx, ty] = pt(x, y, ang, L), nx = -Math.sin(ang), ny = Math.cos(ang);
+    const bx = tx + nx * L * bend, by = ty + ny * L * bend, mx = (x + bx) / 2, my = (y + by) / 2, w = L * .36 * wf;
+    return `Q${f(mx + nx * w * 1.25)} ${f(my + ny * w * 1.25)} ${f(bx)} ${f(by)}Q${f(mx - nx * w * .85)} ${f(my - ny * w * .85)} ${f(x)} ${f(y)}`;
+  };
+  const leafD = (x, y, ang, L, veins, bend) => {
+    const pet = L * .11, [bx, by] = pt(x, y, ang, pet), nx = -Math.sin(ang), ny = Math.cos(ang);
+    const [ex, ey] = pt(bx, by, ang, L), tx = ex + nx * L * bend, ty = ey + ny * L * bend;
+    let d = `M${f(x)} ${f(y)}L${f(bx)} ${f(by)}${part(bx, by, ang, L, .86, bend)}`;
+    for (let k = 1; k <= veins; k++) {
+      const u = k / (veins + 1) * .84 + .06, mx = bx + (tx - bx) * u, my = by + (ty - by) * u, s = k % 2 ? 1 : -1;
+      const [sx, sy] = pt(mx, my, ang + s * .82, L * .19);
+      d += `L${f(mx)} ${f(my)}L${f(sx)} ${f(sy)}L${f(mx)} ${f(my)}`;
+    }
+    return d + `L${f(tx)} ${f(ty)}`;
+  };
+  const flowerD = (x, y, ang, h) => `M${f(x)} ${f(y)}` +
+    part(x, y, ang - .36, h * .92, .92, .05) + part(x, y, ang + .36, h * .92, .92, -.05) + part(x, y, ang, h, 1.0, 0) +
+    part(x, y, ang - 1.85, h * .38, .48, 0) + part(x, y, ang + 1.85, h * .38, .48, 0);
+  const budD = (x, y, ang, h) => `M${f(x)} ${f(y)}` + part(x, y, ang, h, .75, .04) + part(x, y, ang - 1.45, h * .42, .46, 0) + part(x, y, ang + 1.45, h * .42, .46, 0);
+
+  function plant(seed, stems, fromTop) {
+    const R = mulberry(seed), out = [];
+    const frac = y => Math.max(0, Math.min(1, fromTop ? y / H : (H - y) / H));
+    const add = (d, y0, y1) => { const a = frac(y0), b = frac(y1); out.push({ d, a: Math.min(a, b) * .82, b: Math.max(a, b) * .82 + .18 }); };
+    const cubic = P => `M${f(P[0][0])} ${f(P[0][1])}C${f(P[1][0])} ${f(P[1][1])} ${f(P[2][0])} ${f(P[2][1])} ${f(P[3][0])} ${f(P[3][1])}`;
+
+    stems.forEach(s => {
+      const P = s.P, rev = !!s.rev;
+      const growth = t => Math.atan2(...dbez(P, t).reverse()) + (rev ? Math.PI : 0);
+      add(cubic(P), P[0][1], P[3][1]);
+
+      let side = R() < .5 ? 1 : -1;
+      s.items.forEach(([type, t]) => {
+        const [x, y] = bez(P, t), g = growth(t), q = rev ? 1 - t : t;
+        side = -side;
+        if (type === "leaf") {
+          const ang = g + side * lerp(.52, .94, R()), L = lerp(74, 46, q) * (.9 + R() * .2);
+          add(leafD(x, y, ang, L, 5, side * .12), y, y + Math.sin(ang) * L);
+        } else {
+          const a0 = g + side * lerp(.48, .82, R()), len = type === "flower" ? lerp(54, 92, R()) : lerp(92, 140, R());
+          const e1 = pt(x, y, a0, len * .45), e2 = pt(e1[0], e1[1], g, len * .45);
+          const B = [[x, y], pt(x, y, a0, len * .3), [e1[0] + Math.cos(g) * len * .12, e1[1] + Math.sin(g) * len * .12], e2];
+          add(cubic(B), y, e2[1]);
+          const endAng = Math.atan2(...dbez(B, 1).reverse());
+          if (type === "flower") {
+            const h = lerp(31, 38, R()); add(flowerD(e2[0], e2[1], endAng, h), e2[1], e2[1] + Math.sin(endAng) * h);
+            const [lx, ly] = bez(B, .46), la = Math.atan2(...dbez(B, .46).reverse()) - side * .88;
+            add(leafD(lx, ly, la, 28, 0, .1), ly, ly + Math.sin(la) * 28);
+          } else {
+            const m = 5;
+            for (let i = 0; i < m; i++) {
+              const u = .2 + .64 * i / (m - 1), [bx, by] = bez(B, u), ba = Math.atan2(...dbez(B, u).reverse()) + (i % 2 ? 1 : -1) * lerp(.68, .98, R()), L = lerp(30, 17, u) * (.9 + R() * .2);
+              add(leafD(bx, by, ba, L, 0, (i % 2 ? 1 : -1) * .1), by, by + Math.sin(ba) * L);
+            }
+            const h = lerp(19, 24, R()); add(budD(e2[0], e2[1], endAng, h), e2[1], e2[1] + Math.sin(endAng) * h);
+          }
+        }
+      });
+      const tipT = rev ? 0 : 1, [tx, ty] = bez(P, tipT), tg = growth(tipT);
+      add(budD(tx, ty, tg, 21), ty, ty + Math.sin(tg) * 21);
+      [-1, 1].forEach(sd => { const q2 = rev ? .1 : .9, [x, y] = bez(P, q2), a = growth(q2) + sd * .68; add(leafD(x, y, a, 24, 0, sd * .1), y, y + Math.sin(a) * 24); });
+    });
+    return out;
+  }
+
+  const rightDefs = plant(11, [
+    { rev: true, P: [[52, 18], [46, 136], [202, 168], [250, 355]],
+      items: [["flower", .1], ["leaf", .19], ["sprig", .3], ["leaf", .41], ["flower", .52], ["leaf", .63], ["sprig", .74], ["flower", .86]] },
+    { rev: true, P: [[108, 318], [116, 430], [214, 445], [252, 625]],
+      items: [["sprig", .18], ["leaf", .33], ["flower", .49], ["leaf", .67], ["sprig", .83]] }
+  ], true);
+  const leftDefs = plant(29, [
+    { P: [[-10, 725], [56, 665], [38, 520], [168, 430]],
+      items: [["leaf", .14], ["leaf", .29], ["flower", .45], ["sprig", .61], ["flower", .79]] },
+    { P: [[-10, 535], [54, 478], [44, 342], [126, 268]],
+      items: [["leaf", .2], ["sprig", .38], ["flower", .56], ["flower", .8]] }
+  ], false);
+
+    document.body.prepend(fx);
+
+  const arts = [["r", rightDefs], ["l", leftDefs]].map(([cls, defs]) => {
+    const svg = fx.querySelector(".fx-art." + cls), g = svg.firstElementChild;
+    g.innerHTML = defs
+      .map(o => `<path d="${o.d}" vector-effect="non-scaling-stroke" stroke-width="1"></path>`)
+      .join("");
+    const els = [...g.querySelectorAll("path")].map((p, i) => {
+      const o = defs[i];
+      let L = 1;
+      try { L = p.getTotalLength() || 1; } catch (e) { }
+      p.style.strokeDasharray = `${L} ${L}`;
+      p.style.strokeDashoffset = REDUCED_FX ? "0" : `${L}`;
+      return { p, L, a: o.a, b: o.b, v: REDUCED_FX ? 1 : 0 };
+    });
+    return { svg, g, els };
+  });
+
+  const gobo = fx.querySelector(".fx-gobo i"), glow = fx.querySelector(".fx-glow");
+  const tags = [...fx.querySelectorAll(".fx-tag")].map((el, i) => ({ el, ph: i * 1.7 }));
+  let sf = 0, smoothSf = 0, raf = 0;
+
+  /* 進度完全綁定捲動比例：往下滑長出來，往上滑縮回去 */
+  function render() {
+    const p = smoothSf;
+    arts.forEach(a => a.els.forEach(e => {
+      const span = Math.max(.001, e.b - e.a);
+      const v = REDUCED_FX ? 1 : Math.max(0, Math.min(1, (p - e.a) / span));
+      if (Math.abs(v - e.v) > .0005) {
+        e.v = v;
+        e.p.style.strokeDashoffset = (e.L * (1 - v)).toFixed(2);
+      }
+    }));
+  }
+  function update() {
+    raf = 0;
+    const y = scrollY, max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    sf = Math.max(0, Math.min(1, y / max));
+    if (REDUCED_FX) {
+      smoothSf = 1;
+      render();
+      return;
+    }
+    smoothSf += (sf - smoothSf) * .16;
+    if (Math.abs(sf - smoothSf) < .0008) smoothSf = sf;
+
+    gobo.style.transform = `translate3d(0,${(-0.06 * Math.min(y, 4000)).toFixed(1)}px,0)`;
+    tags.forEach(t => { t.el.style.transform = `translate3d(0,${(Math.sin(y / 700 + t.ph) * 14).toFixed(1)}px,0)`; });
+    render();
+
+    if (smoothSf !== sf) raf = requestAnimationFrame(update);
+  }
+  const queue = () => { if (!raf) raf = requestAnimationFrame(update); };
+  addEventListener("scroll", queue, { passive: true });
+  addEventListener("resize", queue, { passive: true });
+  addEventListener("hashchange", () => setTimeout(queue, 80));
+
+  if (!REDUCED_FX) {
+    let gq = false, cx = 0, cy = 0;
+    addEventListener("pointermove", e => {
+      if (e.pointerType !== "mouse") return;
+      cx = e.clientX; cy = e.clientY;
+      if (gq) return; gq = true;
+      requestAnimationFrame(() => {
+        glow.style.transform = `translate3d(${cx}px,${cy}px,0)`;
+        fx.classList.add("fx-mouse");
+        gq = false;
+      });
+    }, { passive: true });
+  }
+  update();
+})();
