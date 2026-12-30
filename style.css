@@ -192,5 +192,85 @@ body,nav.top,footer{transition:background-color .3s ease,color .3s ease,border-c
 @media (prefers-reduced-motion:reduce){
   .thumb,.thumb.live{transition:none}
 }
+/* =====================================================================
+   劇場紙本背景：紙張顆粒 / 柔邊斜向側光 / 邊欄記號 / 植物線稿
+   ===================================================================== */
+:root[data-theme="light"]{--bg:#f6f2e8;--gold:#807314;--ink:#3c3a32}
+:root[data-theme="dark"]{--bg:#181711;--gold:#cbb56c;--ink:#e8e1d0}
 
+:root{
+  --fx-art:#b6a674;--fx-art-o:.32;--fx-tag-o:.28;--fx-line-o:.2;
+  --fx-grain-o:.04;
+  --fx-grain-img: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='220' height='220'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .91  0 0 0 0 .88  0 0 0 0 .8  0 0 0 2 -.52'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --fx-beam:rgba(255,214,132,.065);
+  --fx-glow:rgba(212,175,55,.085);
+}
+:root[data-theme="light"]{
+  --fx-art:#7a735c;--fx-art-o:.42;--fx-tag-o:.34;--fx-line-o:.24;
+  --fx-grain-o:.045;
+ --fx-grain-img: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='220' height='220'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .24  0 0 0 0 .2  0 0 0 0 .12  0 0 0 2 -.52'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --fx-beam:rgba(104,92,68,.055);
+  --fx-glow:rgba(255,250,236,.58);
+}
+
+.hero-actions{display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;margin-top:.6rem}
+.hero-actions .btn{margin:0}
+
+.fx{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
+  --mg:clamp(54px,4.5vw,76px);
+  --art-w:clamp(150px,calc((100vw - 980px) / 2 + 56px),260px)}
+.fx *{pointer-events:none}
+body{overflow-x:clip}
+
+.fx-grain{position:absolute;inset:0;background:var(--fx-grain-img);opacity:var(--fx-grain-o)}
+
+.fx-gobo{position:absolute;inset:0;overflow:hidden;animation:fxBreathe 10s ease-in-out infinite alternate}
+.fx-gobo i{position:absolute;left:-14%;right:-14%;top:-28%;bottom:-28%;filter:blur(16px);will-change:transform;
+  background:linear-gradient(
+    126deg,
+    transparent 0%,
+    var(--fx-beam) 10%,
+    var(--fx-beam) 18%,
+    transparent 26%,
+    var(--fx-beam) 34%,
+    transparent 45%,
+    transparent 64%,
+    var(--fx-beam) 74%,
+    transparent 86%
+  )}
+:root[data-theme="dark"] .fx-gobo{
+  -webkit-mask-image:linear-gradient(148deg,#000 0%,rgba(0,0,0,.45) 56%,transparent 92%);
+  mask-image:linear-gradient(148deg,#000 0%,rgba(0,0,0,.45) 56%,transparent 92%);
+}
+@keyframes fxBreathe{from{opacity:.72}to{opacity:1}}
+
+.fx-glow{position:absolute;left:0;top:0;width:680px;height:680px;margin:-340px 0 0 -340px;opacity:0;
+  background:radial-gradient(circle,var(--fx-glow),transparent 64%);
+  transition:transform .9s cubic-bezier(.2,.7,.2,1),opacity .8s ease;will-change:transform}
+.fx.fx-mouse .fx-glow{opacity:1}
+
+.fx-margin{position:absolute;top:0;bottom:0;width:var(--mg);color:var(--fx-art)}
+.fx-margin.l{left:0}.fx-margin.r{right:0}
+.fx-margin .ln{position:absolute;top:0;bottom:0;width:1px;background:currentColor;opacity:var(--fx-line-o)}
+.fx-margin.l .ln{right:0}.fx-margin.r .ln{left:0}
+.fx-tag{position:absolute;left:0;right:0;text-align:center;
+  font:9.5px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  letter-spacing:.06em;white-space:nowrap;opacity:var(--fx-tag-o);will-change:transform}
+.fx-cross{position:absolute;top:51%;left:50%;transform:translateX(-50%);
+  opacity:var(--fx-tag-o);fill:none;stroke:currentColor;stroke-width:1}
+
+.fx-art{position:absolute;top:0;height:100%;width:var(--art-w);color:var(--fx-art);opacity:var(--fx-art-o)}
+.fx-art.r{right:0}.fx-art.l{left:0}
+.fx-art g{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+
+@media (max-width:767px){
+  .fx{--mg:12px;--art-w:104px}
+  .fx-tag,.fx-cross{display:none}
+  .fx-art{opacity:calc(var(--fx-art-o) * .48)}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .fx-gobo{animation:none;opacity:.86}
+  .fx-glow{display:none}
+}
 
